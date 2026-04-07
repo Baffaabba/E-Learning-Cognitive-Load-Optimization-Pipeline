@@ -1,0 +1,117 @@
+{
+  "_comment": "ROI definitions for the TRIBE v2 e-learning pipeline. Vertex indices are resolved at runtime via the Schaefer 2018 400-parcel 7-network atlas loaded through nilearn on the fsaverage5 surface.",
+  "atlas": {
+    "name": "Schaefer2018",
+    "n_rois": 400,
+    "yeo_networks": 7,
+    "mesh": "fsaverage5",
+    "n_vertices_total": 20484,
+    "n_vertices_per_hemisphere": 10242
+  },
+  "rois": {
+    "visual_cortex": {
+      "description": "Primary and extrastriate visual cortex (V1–V4); activation indicates visual processing demand",
+      "schaefer_network_prefixes": ["Vis"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "extraneous_driver"
+    },
+    "auditory_cortex_left": {
+      "description": "Left superior temporal gyrus / primary auditory cortex",
+      "schaefer_network_prefixes": ["SomMot"],
+      "schaefer_label_contains": ["aud", "Aud", "STG", "TemA"],
+      "hemispheres": ["LH"],
+      "cognitive_load_role": "audio_quality"
+    },
+    "auditory_cortex_right": {
+      "description": "Right superior temporal gyrus / primary auditory cortex",
+      "schaefer_network_prefixes": ["SomMot"],
+      "schaefer_label_contains": ["aud", "Aud", "STG", "TemA"],
+      "hemispheres": ["RH"],
+      "cognitive_load_role": "audio_quality"
+    },
+    "dlpfc": {
+      "description": "Dorsolateral prefrontal cortex; working memory and executive function — proxy for intrinsic cognitive load",
+      "schaefer_network_prefixes": ["Cont"],
+      "schaefer_label_contains": ["PFC", "Pfc", "FrOperIns", "Fr"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "intrinsic_driver"
+    },
+    "acc": {
+      "description": "Anterior cingulate cortex; monitors cognitive effort and conflict — proxy for cumulative fatigue",
+      "schaefer_network_prefixes": ["SalVentAttn", "Cont"],
+      "schaefer_label_contains": ["Cing", "ACC", "cing"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "fatigue_monitor"
+    },
+    "rsts": {
+      "description": "Right superior temporal sulcus; social cognition and extraneous multisensory integration",
+      "schaefer_network_prefixes": ["SalVentAttn", "Default"],
+      "schaefer_label_contains": ["TempOcc", "Temp", "Par"],
+      "hemispheres": ["RH"],
+      "cognitive_load_role": "extraneous_driver"
+    },
+    "precuneus": {
+      "description": "Precuneus / posterior cingulate cortex; mind-wandering and extraneous processing",
+      "schaefer_network_prefixes": ["Default"],
+      "schaefer_label_contains": ["pCun", "PCun", "PCC"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "extraneous_driver"
+    },
+    "dmn": {
+      "description": "Default mode network; mind-wandering when active → poor engagement signal",
+      "schaefer_network_prefixes": ["Default"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "engagement_inverse"
+    },
+    "dan": {
+      "description": "Dorsal attention network; focused, goal-directed attention",
+      "schaefer_network_prefixes": ["DorsAttn"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "engagement_positive"
+    },
+    "parahippocampal": {
+      "description": "Parahippocampal gyrus and adjacent regions; schema formation and germane learning",
+      "schaefer_network_prefixes": ["Limbic", "Default"],
+      "schaefer_label_contains": ["PHC", "Phc", "TempPole", "Temp"],
+      "hemispheres": ["LH", "RH"],
+      "cognitive_load_role": "germane_driver"
+    },
+    "broca": {
+      "description": "Broca's area / left IFG; language processing and intrinsic load from linguistic complexity",
+      "schaefer_network_prefixes": ["Cont", "SalVentAttn"],
+      "schaefer_label_contains": ["FrOperIns", "IFG", "ifg"],
+      "hemispheres": ["LH"],
+      "cognitive_load_role": "intrinsic_driver"
+    }
+  },
+  "cognitive_load_mapping": {
+    "intrinsic": {
+      "description": "Complexity of the material itself",
+      "positive_rois": ["dlpfc", "broca"],
+      "negative_rois": [],
+      "formula": "mean(positive_rois) normalized to 0-100"
+    },
+    "extraneous": {
+      "description": "Cognitive noise from poor design choices",
+      "positive_rois": ["rsts", "precuneus"],
+      "ratio_rois": {"numerator": "dmn", "denominator": "dan"},
+      "formula": "0.4 * mean(rsts, precuneus) + 0.6 * (dmn / (dmn + dan + eps)) normalized to 0-100"
+    },
+    "germane": {
+      "description": "Productive effort leading to schema formation",
+      "positive_rois": ["parahippocampal"],
+      "modulated_by": "dan",
+      "formula": "0.6 * parahippocampal + 0.4 * dan normalized to 0-100"
+    }
+  },
+  "engagement": {
+    "description": "Overall cognitive engagement proxy",
+    "formula": "dan / (dmn + dan + eps) normalized to 0-100",
+    "alert_threshold": 40
+  },
+  "fatigue": {
+    "description": "Estimated cumulative cognitive fatigue",
+    "acc_degradation_rate_pct_per_20min": 12,
+    "reset_threshold_pct": 30
+  }
+}
